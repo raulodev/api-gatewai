@@ -1,5 +1,7 @@
 # Api Gatewai
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/raulodev/api-gatewai)
+
 API Gateway construida con **FastAPI** para centralizar el acceso a servicios de IA.
 Actualmente incluye integración con **Google Gemini** y protección por **API Key** para todos los endpoints de la versión `v1`.
 
