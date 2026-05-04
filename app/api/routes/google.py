@@ -17,7 +17,7 @@ router = APIRouter(prefix="/google", tags=["google"])
 
 
 @router.post("/response", response_model=AiResponse)
-def search_google(data: GoogleAiRequest):
+def google(data: GoogleAiRequest):
     try:
         response = client.models.generate_content(
             model=data.model, contents=data.prompt
