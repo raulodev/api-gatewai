@@ -23,19 +23,16 @@ class NoResponseGenerated(Exception):
 
 
 class AiProvider(ABC):
-    @staticmethod
     @abstractmethod
     def generate(request: AiRequest) -> AiRequest:
         pass
 
-    @staticmethod
-    def build_response(output_text: str, structured_output: bool):
+    def build_response(self, output_text: str, structured_output: bool):
         if structured_output:
             return {"text": None, "json": json.loads(output_text)}
         return {"text": output_text, "json": None}
 
-    @staticmethod
-    def build_models(request: AiRequest) -> list[str]:
+    def build_models(self, request: AiRequest) -> list[str]:
         fallback = request.fallback
 
         if isinstance(fallback, list):
