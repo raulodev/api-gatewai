@@ -7,10 +7,10 @@ from google.genai import types
 from app.api.routes.common import AiRequest, AiResponse
 from app.core.config import settings
 
-client = genai.Client(api_key=settings.GEMINI_API_KEY)
-
-
 logger = logging.getLogger(__name__)
+
+
+client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
 
 router = APIRouter(prefix="/google", tags=["google"])
