@@ -3,13 +3,13 @@ import logging
 from openai import omit
 from openai.types.responses import Response
 
-from app.services.common import AiProvider, NoResponseGenerated
+from app.services.common import AiProvider, AiRequest, NoResponseGenerated
 
 logger = logging.getLogger(__name__)
 
 
 class OpenaiProvider(AiProvider):
-    def generate(self, request):
+    def generate(self, request: AiRequest):
 
         models = self.build_models(request)
         response: Response | None = None
