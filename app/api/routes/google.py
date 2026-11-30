@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 from google import genai
 from pydantic import BaseModel
@@ -6,6 +8,9 @@ from app.api.routes.common import AiResponse
 from app.core.config import settings
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
+
+
+logger = logging.getLogger(__name__)
 
 
 class GoogleAiRequest(BaseModel):
@@ -24,4 +29,5 @@ def google(data: GoogleAiRequest):
         )
         return {"text": response.text}
     except Exception as e:
+        logger.exception("A error occurred:")
         raise HTTPException(status_code=500, detail=str(e))
