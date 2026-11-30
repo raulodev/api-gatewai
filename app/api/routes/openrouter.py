@@ -2,7 +2,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 
-from app.api.routes.common import AiRequest, AiResponse
+from app.services.common import AiRequest, AiResponse
 from app.services.openrouter import OpenRouterProvider
 
 logger = logging.getLogger(__name__)
