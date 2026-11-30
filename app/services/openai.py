@@ -1,6 +1,6 @@
 import logging
 
-from openai import OpenAI, omit
+from openai import omit
 from openai.types.responses import Response
 
 from app.services.common import AiProvider, NoResponseGenerated
@@ -9,12 +9,6 @@ logger = logging.getLogger(__name__)
 
 
 class OpenaiProvider(AiProvider):
-    def __int__(self, base_url: str, api_key: str):
-        self.client = OpenAI(
-            base_url=base_url,
-            api_key=api_key,
-        )
-
     def generate(self, request):
 
         models = self.build_models(request)
