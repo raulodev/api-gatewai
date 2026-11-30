@@ -2,15 +2,17 @@
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/raulodev/api-gatewai)
 
-API Gateway construida con **FastAPI** para centralizar el acceso a servicios de IA.
-Actualmente incluye integración con **Google Gemini** y protección por **API Key** para todos los endpoints de la versión `v1`.
+API gateway construida con **FastAPI** para centralizar el acceso a proveedores de IA.
+Incluye integración con **Google Gemini** y **OpenRouter**, una interfaz común para las peticiones y protección mediante API Key para todos los endpoints de la versión `v1`.
 
 ## Características
 
-- FastAPI + documentación automática con Swagger (`/docs`)
-- Endpoint para generar respuestas con Google Gemini
-- Middleware de autenticación por cabecera `GATEWAY_API_KEY`
-- Página de inicio simple en `/` usando Jinja2
+- API REST construida con FastAPI y documentación automática en Swagger (`/docs`).
+- Integración con Google Gemini.
+- Integración con OpenRouter mediante el SDK de OpenAI.
+- Respuestas de texto o JSON estructurado mediante un esquema Pydantic compatible.
+- Autenticación de todos los endpoints `/api/v1` mediante `GATEWAY_API_KEY`.
+- Página de inicio HTML en `/`, renderizada con Jinja2.
 
 ## Estructura del proyecto
 
@@ -21,7 +23,8 @@ app/
 │   ├── main.py                # Router principal v1
 │   └── routes/
 │       ├── common.py          # Esquemas de respuesta compartidos
-│       └── google.py          # Endpoints de Google Gemini
+│       ├── google.py          # Endpoints de Google Gemini
+│       └── openrouter.py      # Endpoints de OpenRouter
 ├── core/
 │   └── config.py              # Configuración y variables de entorno
 ├── templates/
@@ -31,22 +34,31 @@ app/
 
 ## Requisitos
 
-- Python `3.12.x`
-- Dependencias del archivo `requirements.txt` o `pyproject.toml`
+- Python `3.12.x`.
+- Una API Key de Google Gemini y/o OpenRouter.
+- Las dependencias de `requirements.txt`.
 
 ## Variables de entorno
 
-Define estas variables antes de iniciar la API:
+Copia el archivo de ejemplo y configura las claves necesarias:
 
 ```bash
-export GEMINI_API_KEY="tu_api_key_de_gemini"
-export GATEWAY_API_KEY="tu_api_key_privada_del_gateway"
+cp .env.example .env
 ```
 
-### Variables usadas
+Las variables disponibles son:
 
-- `GEMINI_API_KEY`: clave para consumir Google Gemini
-- `GATEWAY_API_KEY`: clave que el cliente debe enviar en cada petición al gateway
+- `GATEWAY_API_KEY`: clave privada que el cliente debe enviar en cada petición.
+- `GEMINI_API_KEY`: clave para consumir Google Gemini.
+- `OPENROUTER_API_KEY`: clave para consumir OpenRouter.
+
+También puedes exportarlas directamente en la terminal:
+
+```bash
+export GATEWAY_API_KEY="tu_api_key_privada"
+export GEMINI_API_KEY="tu_api_key_de_gemini"
+export OPENROUTER_API_KEY="tu_api_key_de_openrouter"
+```
 
 ## Instalación
 
@@ -62,45 +74,100 @@ pip install -r requirements.txt
 python -m app.main
 ```
 
-La API se levanta por defecto en:
+El servidor se inicia por defecto en:
 
 - `http://localhost:5001`
-- Swagger UI: `http://localhost:5001/docs`
+- Documentación Swagger: `http://localhost:5001/docs`
+- Documentación ReDoc: `http://localhost:5001/redoc`
+- Inicio: `http://localhost:5001/`
+
+También puede iniciarse directamente con Uvicorn:
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 5001 --reload
+```
 
 ## Autenticación
 
-Todos los endpoints bajo `/api/v1` requieren cabecera:
+Todos los endpoints bajo `/api/v1` requieren la cabecera:
 
 ```http
 GATEWAY_API_KEY: <tu_gateway_api_key>
 ```
 
-Si la clave no coincide, responde `401 Invalid API Key`.
+Una clave ausente o incorrecta devuelve `401` con el mensaje `Invalid API Key`.
 
 ## Endpoints
 
 ### `POST /api/v1/google/response`
 
-Genera una respuesta con el modelo de Gemini indicado.
+Genera una respuesta con Google Gemini.
 
-#### Body
+### `POST /api/v1/openrouter/response`
+
+Genera una respuesta con OpenRouter.
+
+Ambos endpoints aceptan el mismo cuerpo de petición.
+
+#### Cuerpo
 
 ```json
 {
   "model": "gemini-2.0-flash",
-  "prompt": "Explica qué es un API Gateway en una frase"
+  "prompt": "Explica qué es un API Gateway en una frase",
+  "system_instructions": "Responde de forma breve",
+  "schema": null
 }
 ```
 
-#### Respuesta exitosa
+- `model` (obligatorio): identificador del modelo.
+- `prompt` (obligatorio): contenido enviado al proveedor.
+- `system_instructions` (opcional): instrucciones de sistema.
+- `schema` (opcional): esquema JSON utilizado para solicitar una respuesta estructurada.
+
+Ejemplo de esquema JSON:
 
 ```json
 {
-  "text": "...respuesta generada..."
+  "model": "google/gemini-2.5-flash",
+  "prompt": "Devuelve tres nombres para una startup",
+  "system_instructions": "Devuelve únicamente datos JSON",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["names"]
+  }
 }
 ```
 
-#### Ejemplo con `curl`
+#### Respuesta con texto
+
+```json
+{
+  "text": "...respuesta generada...",
+  "json": null
+}
+```
+
+#### Respuesta estructurada
+
+```json
+{
+  "text": null,
+  "json": {
+    "names": ["Ejemplo Uno", "Ejemplo Dos", "Ejemplo Tres"]
+  }
+}
+```
+
+#### Ejemplo con Google Gemini
 
 ```bash
 curl -X POST "http://localhost:5001/api/v1/google/response" \
@@ -109,5 +176,17 @@ curl -X POST "http://localhost:5001/api/v1/google/response" \
   -d '{
     "model": "gemini-2.0-flash",
     "prompt": "Dame 3 ideas de nombres para una startup de ciberseguridad"
+  }'
+```
+
+#### Ejemplo con OpenRouter
+
+```bash
+curl -X POST "http://localhost:5001/api/v1/openrouter/response" \
+  -H "Content-Type: application/json" \
+  -H "GATEWAY_API_KEY: tu_api_key_privada_del_gateway" \
+  -d '{
+    "model": "google/gemini-2.5-flash",
+    "prompt": "Explica qué es un API Gateway en una frase"
   }'
 ```
