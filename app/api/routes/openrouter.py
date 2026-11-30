@@ -2,7 +2,7 @@ import json
 import logging
 
 from fastapi import APIRouter, HTTPException
-from openai import OpenAI
+from openai import OpenAI, omit
 
 from app.api.routes.common import AiRequest, AiResponse
 from app.core.config import settings
@@ -32,7 +32,9 @@ def openrouter(data: AiRequest):
                     "schema": data.schema,
                     "strict": True,
                 }
-            },
+            }
+            if isinstance(data.schema, dict)
+            else omit,
         )
 
         if data.schema != None:
