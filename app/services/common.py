@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 class AiResponse(BaseModel):
     text: str | None = None
-    json: dict | None = None
+    json_data: dict | None = None
 
 
 class AiRequest(BaseModel):
@@ -29,8 +29,8 @@ class AiProvider(ABC):
 
     def build_response(self, output_text: str, is_structured_output: bool):
         if is_structured_output:
-            return {"text": None, "json": json.loads(output_text)}
-        return {"text": output_text, "json": None}
+            return {"text": None, "json_data": json.loads(output_text)}
+        return {"text": output_text, "json_data": None}
 
     def build_models(self, request: AiRequest) -> list[str]:
         fallback = request.fallback

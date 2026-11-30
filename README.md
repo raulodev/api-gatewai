@@ -152,7 +152,7 @@ Ejemplo de esquema JSON:
 ```json
 {
   "text": "...respuesta generada...",
-  "json": null
+  "json_data": null
 }
 ```
 
@@ -161,7 +161,7 @@ Ejemplo de esquema JSON:
 ```json
 {
   "text": null,
-  "json": {
+  "json_data": {
     "names": ["Ejemplo Uno", "Ejemplo Dos", "Ejemplo Tres"]
   }
 }
