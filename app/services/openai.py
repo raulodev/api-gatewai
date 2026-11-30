@@ -25,7 +25,7 @@ class OpenaiProvider(AiProvider):
                             "type": "json_schema",
                             "name": "response",
                             "schema": request.structured_output,
-                            "strict": True,
+                            "strict": False,
                         }
                     }
                     if isinstance(request.structured_output, dict)
