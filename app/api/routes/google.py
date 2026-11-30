@@ -2,6 +2,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 from google import genai
+from google.genai import types
 from pydantic import BaseModel
 
 from app.api.routes.common import AiResponse
@@ -16,6 +17,7 @@ logger = logging.getLogger(__name__)
 class GoogleAiRequest(BaseModel):
     model: str
     prompt: str
+    system_instructions: str | None = None
 
 
 router = APIRouter(prefix="/google", tags=["google"])
@@ -25,7 +27,11 @@ router = APIRouter(prefix="/google", tags=["google"])
 def google(data: GoogleAiRequest):
     try:
         response = client.models.generate_content(
-            model=data.model, contents=data.prompt
+            model=data.model,
+            contents=data.prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=data.system_instructions,
+            ),
         )
         return {"text": response.text}
     except Exception as e:
