@@ -24,11 +24,11 @@ class OpenaiProvider(AiProvider):
                         "format": {
                             "type": "json_schema",
                             "name": "response",
-                            "schema": request.schema,
+                            "schema": request.structured_output,
                             "strict": True,
                         }
                     }
-                    if isinstance(request.schema, dict)
+                    if isinstance(request.structured_output, dict)
                     else omit,
                 )
                 break
@@ -41,5 +41,5 @@ class OpenaiProvider(AiProvider):
 
         return self.build_response(
             output_text=response.output_text,
-            structured_output=request.schema != None,
+            is_structured_output=request.structured_output != None,
         )

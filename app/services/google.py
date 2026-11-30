@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 
 from app.core.config import settings
-from app.services.common import AiProvider, NoResponseGenerated
+from app.services.common import AiProvider, AiRequest, NoResponseGenerated
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ class GoogleProvider(AiProvider):
     def __init__(self, client: genai.Client):
         self.client = client
 
-    def generate(self, request):
+    def generate(self, request: AiRequest):
         models = self.build_models(request)
         response: types.GenerateContentResponse | None = None
 
@@ -27,7 +27,7 @@ class GoogleProvider(AiProvider):
                     config=types.GenerateContentConfig(
                         system_instruction=request.system_instructions,
                         response_mime_type="application/json",
-                        response_json_schema=request.schema,
+                        response_json_schema=request.structured_output,
                     ),
                 )
                 break
@@ -40,7 +40,7 @@ class GoogleProvider(AiProvider):
 
         return self.build_response(
             output_text=response.text,
-            structured_output=request.schema != None,
+            is_structured_output=request.structured_output != None,
         )
 
 

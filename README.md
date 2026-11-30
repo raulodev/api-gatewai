@@ -116,14 +116,14 @@ Ambos endpoints aceptan el mismo cuerpo de petición.
   "model": "gemini-2.0-flash",
   "prompt": "Explica qué es un API Gateway en una frase",
   "system_instructions": "Responde de forma breve",
-  "schema": null
+  "structured_output": null
 }
 ```
 
 - `model` (obligatorio): identificador del modelo.
 - `prompt` (obligatorio): contenido enviado al proveedor.
 - `system_instructions` (opcional): instrucciones de sistema.
-- `schema` (opcional): esquema JSON utilizado para solicitar una respuesta estructurada.
+- `structured_output` (opcional): esquema JSON utilizado para solicitar una respuesta estructurada.
 
 Ejemplo de esquema JSON:
 
@@ -132,7 +132,7 @@ Ejemplo de esquema JSON:
   "model": "google/gemini-2.5-flash",
   "prompt": "Devuelve tres nombres para una startup",
   "system_instructions": "Devuelve únicamente datos JSON",
-  "schema": {
+  "structured_output": {
     "type": "object",
     "properties": {
       "names": {

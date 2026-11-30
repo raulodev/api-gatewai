@@ -13,7 +13,7 @@ class AiRequest(BaseModel):
     model: str
     prompt: str
     system_instructions: str | None = None
-    schema: dict | None = None
+    structured_output: dict | None = None
     fallback: list | None = []
 
 
@@ -27,8 +27,8 @@ class AiProvider(ABC):
     def generate(request: AiRequest) -> AiRequest:
         pass
 
-    def build_response(self, output_text: str, structured_output: bool):
-        if structured_output:
+    def build_response(self, output_text: str, is_structured_output: bool):
+        if is_structured_output:
             return {"text": None, "json": json.loads(output_text)}
         return {"text": output_text, "json": None}
 
