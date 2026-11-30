@@ -3,9 +3,8 @@ import logging
 from fastapi import APIRouter, HTTPException
 from google import genai
 from google.genai import types
-from pydantic import BaseModel
 
-from app.api.routes.common import AiResponse
+from app.api.routes.common import AiRequest, AiResponse
 from app.core.config import settings
 
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
@@ -14,17 +13,11 @@ client = genai.Client(api_key=settings.GEMINI_API_KEY)
 logger = logging.getLogger(__name__)
 
 
-class GoogleAiRequest(BaseModel):
-    model: str
-    prompt: str
-    system_instructions: str | None = None
-
-
 router = APIRouter(prefix="/google", tags=["google"])
 
 
 @router.post("/response", response_model=AiResponse)
-def google(data: GoogleAiRequest):
+def google(data: AiRequest):
     try:
         response = client.models.generate_content(
             model=data.model,
