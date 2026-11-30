@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     GATEWAY_API_KEY: str | None = config("GATEWAY_API_KEY")
     GEMINI_API_KEY: str | None = config("GEMINI_API_KEY", default=None)
     OPENROUTER_API_KEY: str | None = config("OPENROUTER_API_KEY", default=None)
+    GROQ_API_KEY: str | None = config("GROQ_API_KEY", default=None)
 
 
 settings = Settings()
