@@ -1,3 +1,4 @@
+import json
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -21,9 +22,26 @@ router = APIRouter(prefix="/openrouter", tags=["openrouter"])
 def openrouter(data: AiRequest):
     try:
         response = client.responses.create(
-            model=data.model, input=data.prompt, instructions=data.system_instructions
+            model=data.model,
+            input=data.prompt,
+            instructions=data.system_instructions,
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": "response",
+                    "schema": data.schema,
+                    "strict": True,
+                }
+            },
         )
-        return {"text": response.output_text}
+
+        if data.schema != None:
+            return {
+                "text": None,
+                "json": json.loads(response.output_text),
+            }
+
+        return {"text": response.output_text, "json": None}
     except Exception as e:
         logger.exception("A error occurred:")
         raise HTTPException(status_code=500, detail=str(e))

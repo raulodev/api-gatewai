@@ -1,3 +1,4 @@
+import json
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -24,9 +25,15 @@ def google(data: AiRequest):
             contents=data.prompt,
             config=types.GenerateContentConfig(
                 system_instruction=data.system_instructions,
+                response_mime_type="application/json",
+                response_json_schema=data.schema,
             ),
         )
-        return {"text": response.text}
+
+        if data.schema != None:
+            return {"text": None, "json": json.loads(response.text)}
+
+        return {"text": response.text, "json": None}
     except Exception as e:
         logger.exception("A error occurred:")
         raise HTTPException(status_code=500, detail=str(e))
